@@ -1,6 +1,6 @@
 ---
 name: scientific-model
-description: Build scientifically and anatomically CORRECT pictures, diagrams, and 3D models — biology, anatomy, molecular, physics, any technical illustration. Use whenever the user asks to draw/model/illustrate a real thing (a neuron, a cell, the spine, an organ, a molecule, a mechanism) as SVG, CSS, three.js, or a generated image, OR when a study-deck / explainer / infographic contains such a diagram. Enforces reference-first grounding, a structural-spec checklist, and a visual self-QA pass so the geometry matches reality — not just my memory of it.
+description: Build scientifically and anatomically CORRECT pictures, diagrams, and 3D models — biology, anatomy, molecular, physics, any technical illustration. Use whenever the user asks to draw/model/illustrate a real thing (a neuron, a cell, the spine, an organ, a molecule, a mechanism) as SVG, CSS, three.js, or a generated image, OR when a study-deck / explainer / infographic contains such a diagram. Enforces reference-first grounding, a structural-spec checklist, and a visual self-QA pass so the geometry matches reality — not just my memory of it. Pairs with study-deck (which builds the lesson) and frontend-slides.
 ---
 
 # Scientific Model

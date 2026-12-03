@@ -283,3 +283,29 @@ not the diff — and the invalid comparison was mine.
 **Rule.** Poll against a wall-clock deadline (`Date.now() + ms`), never a turn
 count. And when a flake appears mid-change, re-run baseline and change with the
 *identical* command before concluding anything about which one owns it.
+
+## 18. A posted click carries no modifiers, and two quick clicks on one row are one double-click
+
+Testing range / set selection in an AutoHotkey ListView (the piano macro's sheet
+viewer, 2026-10-21). The first driver sent `Send "{Ctrl down}"` + `ControlClick` +
+`Send "{Ctrl up}"`. ControlClick *posts* WM_LBUTTONDOWN/UP, and the list reads the
+modifier from the message, not from the keyboard - so every Ctrl- and Shift-click
+arrived as a plain click. Five of ten checks failed, and they failed in a shape that
+pointed at the app. I changed the app to fix an imagined hit-test bug before noticing
+that the harness could not express the input under test at all. The fix was real
+`Click`s at screen coordinates (cursor saved and restored).
+
+Then the second trap: a Shift-click and a Ctrl-click on the *same row* 250 ms apart
+arrive as WM_LBUTTONDBLCLK. No click event fires for the second one, and the
+"Ctrl-click removes it" check failed for a reason a slower human would never hit.
+
+Third, from the same job: taking a PrintWindow screenshot of the macro's window
+during a timed playback froze its thread for 235 ms - one interval error 8x the next
+worst. Never screenshot inside a measured run; take the proof shot in a discarded run.
+
+**Rule.** Before trusting a UI-input harness, prove it can produce each input class
+under test (a modifier-click that visibly changes selection), wait at least
+`GetDoubleClickTime() + 100` ms between clicks on one target, and keep observation
+tools (screenshots, inspectors) out of timed runs. When a fix to the app "doesn't
+work", re-check the harness before forming a second theory about the app - and revert
+the app change the disproved theory produced.

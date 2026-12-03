@@ -2,9 +2,13 @@
 
 A complete copy of my Claude Code skills + instructions, plus install links for the plugins that can't be copied directly. Follow the steps in order — takes about 15 minutes.
 
-> **Version 2026-08-17.** New here? Just work through the steps below in order.
+> **Version 2026-12-03.** New here? Just work through the steps below in order.
 >
-> *Already installed an earlier version?* Four things changed:
+> *Installed the 2026-08-17 version?* Re-copy `skills/`. Nothing outside it changed:
+> 1. **Two new skills.** `build-gates` (a gated build for anything judged by eye, so a look gets approved before the full build) and `dead-hand` (writes a handoff file before a `/clear` so the next session starts from it).
+> 2. **Updated:** `debug-discipline` (flaky repros, a stop-and-go-back gate, Node attach), `thai-pdf` (open the finished PDF; a `::before`/`::after` box-sizing trap), `honest-measurement/pitfalls.md` (case 18: a UI-input harness that could not send the input under test), `scientific-model/pitfalls.md` (two more caught errors).
+>
+> *Installed something older than 2026-08-17?* Also apply these four changes from that release:
 > 1. **`skills/` — seven new working-discipline skills** (`debug-discipline`, `scrutinize`, `grill-me`, `prototype`, `handoff`, `writing-skills`, `wait-what`), adapted from [mattpocock/skills](https://github.com/mattpocock/skills) and [thananon/9arm-skills](https://github.com/thananon/9arm-skills). Re-copy `skills/`. Why these and not the other 40-odd on offer: `SKILL-REVIEW-LOG.md`.
 > 2. **`extras/shell-guard.ps1` gained a second contract** — it now also blocks six destructive git commands (`reset --hard`, force-push, `clean -f`, `branch -D`, `checkout -- <path>`, bare `restore`). Re-copy it.
 > 3. **`extras/PITFALLS.md` and `extras/CLAUDE-example.md`** picked up two more publishing incidents and a surgical-changes rule.
@@ -40,14 +44,16 @@ Restart Claude Code. Type `/` and you should see them all. What you get:
 | `study-deck` | Animated educational explainers / scroll-driven lessons |
 | `thai-pdf` | Beautiful multi-page Thai PDFs via HTML + headless Chrome |
 | `ship-ritual` | **New.** The seven-step close-out that makes finished work findable three months later: gates, rollback copy, tag, additive archive mirror, index line, project-page status, memory. Deliberately machine-specific — fill in the placeholders or drop the steps you don't have |
-| `honest-measurement` | **New.** Stops Claude believing a change worked because its own benchmark said so. The seven *rules* are domain-neutral — they apply to any "is this faster / smoother / did my optimisation work" question. The shipped *templates* are browser/WebGL/canvas-specific; for other domains take the rules and write your own harness. Its `pitfalls.md` is 17 real cases where a harness reported a clean number while measuring the wrong thing — the most useful file in this package if you ever profile anything |
-| `scientific-model` | **New.** Makes diagrams of *real* things correct rather than merely plausible — anatomy, biology, molecules. Forces Claude to fetch a reference and actually look at it before drawing, then render-and-check the result. Ships 21 caught errors + 5 cached reference images. Pairs with `study-deck` for lessons where the picture has to be right |
+| `honest-measurement` | **New.** Stops Claude believing a change worked because its own benchmark said so. The seven *rules* are domain-neutral — they apply to any "is this faster / smoother / did my optimisation work" question. The shipped *templates* are browser/WebGL/canvas-specific; for other domains take the rules and write your own harness. Its `pitfalls.md` is 18 real cases where a harness reported a clean number while measuring the wrong thing — the most useful file in this package if you ever profile anything |
+| `scientific-model` | **New.** Makes diagrams of *real* things correct rather than merely plausible — anatomy, biology, molecules. Forces Claude to fetch a reference and actually look at it before drawing, then render-and-check the result. Ships 23 caught errors + 5 cached reference images. Pairs with `study-deck` for lessons where the picture has to be right |
 | `debug-discipline` | **New.** The order of operations for finding a fault: check the recorded traps *before* building a repro, get one red command, narrow the fail path one knob at a time, try to *disprove* the hypothesis, keep the ledger on disk so it survives compaction |
 | `scrutinize` | **New.** Outsider review that asks whether the change should exist at all before reading it line by line, and traces past the edited lines into the code either side. Starts inline, where the session's own context lives; says plainly when to *also* delegate to a fresh reviewer, and running both is the normal case |
 | `grill-me` | **New.** Interviews a vague idea into decisions you can defend — a design tree asked in rounds, only the questions whose prerequisites are settled, each with a recommended answer attached. Looks facts up itself; never answers a decision for you |
 | `prototype` | **New.** Throwaway code that answers the one question talking cannot settle ("how should this feel?"). Either a self-contained HTML state demo or several UI variants that must disagree about *structure*, not colour |
 | `handoff` | **New.** End-of-session note so the next session can pick the work up: done vs not-done by name, and every claim tagged `[verified: <command>]` or `[assumed]`. Written somewhere durable, not the temp directory |
 | `writing-skills` | **New.** How to write a SKILL.md that actually changes behaviour — starting with the container question: does this belong in a skill at all, or in `CLAUDE.md`, or in a hook? Most answers are "not a skill" |
+| `build-gates` | **New.** A gated build for anything judged by eye (effects, models, animations, a look) or that spans sessions: brief, every reference on disk plus a labelled ref sheet, a written "usable" test, then 2-3 cheap look variants that differ in one variable, all before the real build. After two rejected looks it changes method instead of iterating. Keeps a miss log (`references/miss-log.md`, starts empty) |
+| `dead-hand` | **New.** Makes `/clear` cheap: before it, Claude writes a handoff (goal, your decisions quoted, what was verified vs only claimed, the exact next step), and the next session opens with one line that points at it. An optional key macro can type the clear for you; the skill works without it |
 | `wait-what` | **New.** Re-pitch something that didn't land. Works out how far back comprehension failed and supplies the missing premise, instead of just cutting words |
 | `docx` / `pptx` / `xlsx` / `pdf` | Anthropic's official Office skills — create/edit real Word, PowerPoint, Excel, PDF files |
 | `obsidian-markdown` / `obsidian-bases` / `obsidian-cli` / `json-canvas` / `defuddle` | kepano's Obsidian authoring skills |

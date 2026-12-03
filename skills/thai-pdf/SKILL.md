@@ -18,6 +18,7 @@ Not this skill: on-screen presentations → `frontend-slides` (pitch/talk) or `s
 ### 1. Author one HTML file, one div per page
 ```css
 @page{ size:A4; margin:0 }
+*,*::before,*::after{ box-sizing:border-box }   /* the pseudo-elements too; see Pitfalls */
 html{ -webkit-print-color-adjust:exact; print-color-adjust:exact }
 .page{ width:210mm; height:297mm; overflow:hidden; page-break-after:always; position:relative }
 ```
@@ -58,12 +59,20 @@ for i, pg in enumerate(r.pages):
     with open(f"page_{i+1}.pdf","wb") as f: w.write(f)
 ```
 
+### 6. Present it — open the finished PDF in the browser (always)
+Every time a PDF is finished (first build *and* every revision), open it in Chrome for the user — don't just report the path:
+```powershell
+Start-Process "C:\Program Files\Google\Chrome\Application\chrome.exe" -ArgumentList '"file:///C:/full/path/to/out.pdf"'
+```
+Open the PDF, not the source HTML. Do this only after the step-4 QA passes.
+
 ## Pitfalls (each cost real time — heed them)
 - **PowerShell has NO heredoc.** `<<'PY' ... PY` is a parse error. Write a real `.py` file (Write tool) and run it — do not pipe multi-line Python into `python -` from PowerShell. The Bash tool *does* support heredocs if you prefer.
 - **`cp1252` UnicodeEncodeError when printing Thai to stdout.** Windows console encoding kills any `print()` containing Thai. Print ASCII only (page counts, indices, status). Thai is fine *inside files* and inside the HTML — just never in a `print()`. (If you must, `sys.stdout.reconfigure(encoding='utf-8')` first.)
 - **Thai filenames are fine** for the output files themselves — only `print()` chokes.
 - **Missing `--virtual-time-budget`** → fonts/images not loaded yet → boxes/tofu or unstyled text in the PDF.
 - **Absolute `file:///` path with forward slashes** in the Chrome arg on Windows.
+- **`*{box-sizing:border-box}` skips `::before`/`::after`.** A bordered pseudo-element (timeline diamonds, badges, bullets) then grows by twice its border and sits off-centre from anything aligned to its nominal width. Use `*,*::before,*::after`. For any "is it centred / aligned" check, zoom-render that spot at 400+ dpi and measure pixel centres; a full-page QA render is too coarse to see a 0.5mm offset.
 
 ## Related
 - Image prep for these docs (background removal, glare fix on scanned certificates): see the `image-prep-rembg-glare` memory — clean cutouts with rembg `u2net_human_seg` + alpha matting, gamma/contrast recipe for over-glowy scans.

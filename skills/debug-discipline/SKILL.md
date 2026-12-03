@@ -1,6 +1,6 @@
 ---
 name: debug-discipline
-description: The order of operations for finding a fault. Use when something is broken, failing, hanging, silently doing nothing, producing a wrong number, or "worked yesterday" - and before proposing any fix. Enforces check-the-recorded-traps-first, a reliable repro, narrowing the fail path, disproving the hypothesis before testing it, and a breadcrumb ledger on disk that survives compaction.
+description: The order of operations for finding a fault. Use when something is broken, failing, hanging, silently doing nothing, producing a wrong number, or "worked yesterday"; when the user pastes a stack trace, error log or red console output; when asked to debug, diagnose or investigate - and before proposing any fix. Enforces check-the-recorded-traps-first, a reliable repro, narrowing the fail path, disproving the hypothesis before testing it, and a breadcrumb ledger on disk that survives compaction.
 ---
 
 # Debug Discipline
@@ -10,7 +10,16 @@ original opens by reciting a four-line mantra verbatim every session; that is
 ceremony, and it is cut. What remains is the order, which is the actual content.
 
 Do not propose a fix until step 2 is satisfied. Most wasted debugging is a fix
-aimed at a symptom whose cause was never located.
+aimed at a symptom whose cause was never located. If you catch yourself already
+naming a fix without a reliable repro in hand, stop mid-sentence and go back to
+step 1 - the gate that matters is the one that fires after you have walked past
+it. Do not start testing hypotheses (step 3) before step 2 has narrowed the path
+either - untargeted testing is how a session turns into churn.
+
+This is a constraint you carry, not advice to hand back. Do not narrate the
+steps, announce which one you are on, or recite the order at the user. Where the
+steps below call for something to be said out loud, that is a receipt the user
+needs in order to check the work - say those, and nothing else about the method.
 
 ## 0. Is it a recorded trap, not a bug?
 
@@ -37,16 +46,20 @@ Build a runnable repro before anything else.
 - **Reliable** - capture exact steps, inputs and environment as an artifact you
   can re-run: a failing test, a scripted browser run, a one-line shell command.
 - **Flaky** - not yet debuggable. Raise the rate before diagnosing: loop the
-  trigger, add load, narrow the timing window. Anything statistical (fps, timing,
-  layout jitter) goes through **`honest-measurement`** first - a flaky repro plus
-  an unhonest harness produces a confident wrong answer.
+  trigger, run it in parallel, add load, inject sleeps to widen the window you
+  suspect, narrow the timing window. **Raise it to roughly half the runs
+  before you start diagnosing** - a 50% flake is debuggable, a 1% flake is not, and
+  every hypothesis tested against a 1% repro reads as confirmed. Anything
+  statistical (fps, timing, layout jitter) goes through **`honest-measurement`**
+  first - a flaky repro plus an unhonest harness produces a confident wrong answer.
 - **No repro** - stop and say so. Do not hypothesise. Ask for the failing input,
   the screenshot, the console dump, or permission to instrument.
 
 **The bar is one named command, already run once, that is red on this bug now and
 will be green when it is fixed.** Not "I can see the problem" - a command, run,
-with its red output in front of you. Pin the seed, pin the viewport, pin the file,
-isolate the run. Seconds, not minutes.
+with its red output in front of you. Pin every source of variation you are not
+debugging: the seed, the clock, the viewport, the file, the network (stub or
+record it), and isolate the run. Seconds, not minutes.
 
 **Then minimise it.** Strip the repro until every remaining element is
 load-bearing, and be able to say why each one stays. A repro you have not
@@ -61,11 +74,13 @@ two is the search space. Escalate only when the previous tactic fails.
 
 1. **Inspect live.** Browser work: a devtools MCP (`chrome-devtools`, or the
    `playwright` MCP this kit installs) - console, network, evaluate, breakpoints,
-   performance trace. One breakpoint beats ten logs. Shell and node scripts have
-   no attach here, so start at step 2 for those.
+   performance trace. One breakpoint beats ten logs.
+   Node: `node --inspect-brk script.js`, then attach from `chrome://inspect`.
+   Shell scripts have no attach, so those start at step 2.
 2. **Trace the path and list the knobs.** Walk entry -> call sites -> branches ->
    state mutated -> output. List everything that can change the outcome: flags,
-   input shape, viewport, timing, build options, which file is actually loaded.
+   env vars, input shape, viewport, timing, concurrency, build options, which
+   file is actually loaded.
    Flip **one knob per run** - the same rule as `CLAUDE.md`'s one-variable-per-
    iteration guard, for the same reason: five at once gives you no diagnosis.
 3. **Instrument.** Log at the suspected site and dump the state. Tag every probe

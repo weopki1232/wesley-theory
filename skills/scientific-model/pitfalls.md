@@ -141,3 +141,16 @@ Format:
 - RIGHT: after placing markers, check each coordinate against the actual geometry of the thing it names. Cheap to verify, and invisible until someone reads the diagram carefully — which is exactly what a teacher does.
 - General: numbered markers + a separate legend beat inline text labels whenever the diagram has to work in two languages, because label length stops being a layout constraint.
 - Caught: 2026-08-06 (volcano presentation)
+
+### Wikimedia image downloads — a bare curl returns an HTML error page, not the image
+- WRONG: `curl -sL -o eye.png "https://upload.wikimedia.org/.../1024px-....png"` and assuming a file on disk is a picture. All three downloads came back **2035 bytes each** — an HTML "Wikimedia Error" page. A browser-style `-A "Mozilla/5.0 ..."` UA did NOT fix it.
+- RIGHT: upload.wikimedia.org requires a **descriptive** User-Agent identifying the tool and a contact, e.g. `-A "ClaudeCode-scientific-model/1.0 (educational diagram reference; <email>)"`. Also resolve the real URL via the API (`action=query&prop=imageinfo&iiurlwidth=`) instead of hand-guessing the `/thumb/a/ab/` hash prefix — one of my three guessed prefixes was wrong (`9/9d` vs the real `f/fd`).
+- THE TELL, and the general rule: **identical file sizes across different downloads means none of them are the thing you asked for.** Always `file -b` / check the byte size before `Read`-ing a "reference image". Same family as the blank-frames gate below: a check that cannot tell "correct" from "nothing happened" is decorative.
+- Caught: 2026-09-01 (bio cram: eye / ear / cilium references)
+
+### Concentric anatomical layers as stroked arcs — set a DIFFERENT radius per layer, then look
+- WRONG: drawing the eye's three walls (sclera / choroid / retina) as three stroked arcs and giving two of them the **same** `A180,180` radius. They paint on top of each other; the picture shows two layers where the spec says three, and the label "เรตินา" then points at the sclera.
+- RIGHT: budget the radial band explicitly and derive each arc from it — sclera stroke-centre r=173 w=14 (spans 166–180), choroid r=161 w=10 (156–166), retina r=150 w=12 (144–156) — contiguous, non-overlapping. Compute each arc's endpoints from ITS OWN radius (`x = cx + r·cosθ`), don't copy the endpoints from the neighbouring layer.
+- Related, same build: the interior fill must reach the innermost layer's inner edge (circle r=157, not 144) or a **white crescent** opens between the interior and the wall and reads as a hole in the eyeball. And a filled outline that doubles back on itself (`M… C… L… C… Z`) self-intersects into a **bowtie** — for a tapering tube like the optic nerve, use a thick **stroked** path with `stroke-linecap="round"`, which cannot self-intersect.
+- General: for layered/nested anatomy, write the radii (or depths) as an explicit ordered budget in the spec BEFORE drawing, then screenshot and count the bands in the picture. All three of these defects were invisible in the SVG source and obvious in one render.
+- Caught: 2026-09-01 (bio cram: eye cross-section)
